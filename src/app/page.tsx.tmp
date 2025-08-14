@@ -1,0 +1,218 @@
+'use client';
+
+import { useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import AddProjectForm from '@/components/AddProjectForm';
+
+interface Project {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  imageUrl: string;
+  link?: string;
+  tags?: string[];
+}
+
+interface Category {
+  id: string;
+  name: string;
+  description?: string;
+}
+
+// 初始数据
+const initialCategories: Category[] = [
+  { 
+    id: 'web',
+    name: '网页设计',
+    description: '响应式网站设计和开发'
+  },
+  { 
+    id: 'mobile',
+    name: '移动应用',
+    description: '移动应用界面设计与开发'
+  },
+  { 
+    id: 'graphic',
+    name: '平面设计',
+    description: '品牌设计、海报等平面作品'
+  }
+];
+
+const initialProjects: Project[] = [
+  {
+    id: '1',
+    title: '个人博客网站',
+    description: '使用 Next.js 和 Tailwind CSS 开发的响应式个人博客网站，支持暗黑模式',
+    category: 'web',
+    imageUrl: '/images/blog.png',
+    link: '#',
+    tags: ['Next.js', 'React', 'Tailwind CSS']
+  },
+  {
+    id: '2',
+    title: '电商App设计',
+    description: '基于用户研究的电商应用UI设计，包含完整的用户购物流程',
+    category: 'mobile',
+    imageUrl: '/images/ecommerce.png',
+    tags: ['UI设计', 'UX设计', 'Figma']
+  }
+];
+
+function ProjectCard({ project }: { project: Project }) {
+  return (
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden transition-all hover:shadow-xl">
+      <div className="relative h-48">
+        <Image
+          src={project.imageUrl}
+          alt={project.title}
+          fill
+          style={{ objectFit: 'cover' }}
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+        />
+      </div>
+      <div className="p-6">
+        <h3 className="text-xl font-semibold mb-2 text-gray-900 dark:text-white">
+          {project.title}
+        </h3>
+        <p className="text-gray-600 dark:text-gray-300 mb-4">
+          {project.description}
+        </p>
+        <div className="flex flex-wrap gap-2 mb-4">
+          {project.tags?.map((tag) => (
+            <span
+              key={tag}
+              className="inline-block bg-gray-200 dark:bg-gray-700 rounded-full px-3 py-1 text-sm font-semibold text-gray-700 dark:text-gray-300"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+        {project.link && (
+          <Link
+            href={project.link}
+            className="text-blue-500 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 inline-flex items-center"
+          >
+            查看详情
+            <svg
+              className="w-4 h-4 ml-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M9 5l7 7-7 7"
+              />
+            </svg>
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function CategoryFilter({
+  categories,
+  selectedCategory,
+  onSelectCategory,
+}: {
+  categories: Category[];
+  selectedCategory: string;
+  onSelectCategory: (categoryId: string) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-4 mb-8">
+      <button
+        onClick={() => onSelectCategory('all')}
+        className={`px-4 py-2 rounded-full transition-colors ${
+          selectedCategory === 'all'
+            ? 'bg-blue-500 text-white'
+            : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
+        }`}
+      >
+        全部作品
+      </button>
+      {categories.map((category) => (
+        <button
+          key={category.id}
+          onClick={() => onSelectCategory(category.id)}
+          className={`px-4 py-2 rounded-full transition-colors ${
+            selectedCategory === category.id
+              ? 'bg-blue-500 text-white'
+              : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
+          }`}
+          title={category.description}
+        >
+          {category.name}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export default function Home() {
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [projects, setProjects] = useState(initialProjects);
+  const [categories] = useState(initialCategories);
+
+  const filteredProjects = selectedCategory === 'all'
+    ? projects
+    : projects.filter(project => project.category === selectedCategory);
+
+  const handleAddProject = (newProject: Omit<Project, 'id'>) => {
+    const projectWithId = {
+      ...newProject,
+      id: (projects.length + 1).toString()
+    };
+    setProjects([...projects, projectWithId]);
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <main className="container mx-auto py-12 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex justify-between items-center mb-8">
+            <h1 className="text-4xl font-bold text-gray-900 dark:text-white">
+              我的作品集
+            </h1>
+            <button
+              onClick={() => setShowAddForm(true)}
+              className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors"
+            >
+              添加作品
+            </button>
+          </div>
+          
+          <p className="text-center text-gray-600 dark:text-gray-300 mb-12 max-w-2xl mx-auto">
+            展示我的设计与开发作品，包括网页设计、移动应用和平面设计等多个领域的项目。
+          </p>
+          
+          <CategoryFilter
+            categories={categories}
+            selectedCategory={selectedCategory}
+            onSelectCategory={setSelectedCategory}
+          />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {filteredProjects.map((project) => (
+              <ProjectCard key={project.id} project={project} />
+            ))}
+          </div>
+        </div>
+      </main>
+
+      {showAddForm && (
+        <AddProjectForm
+          categories={categories}
+          onAddProject={handleAddProject}
+          onClose={() => setShowAddForm(false)}
+        />
+      )}
+    </div>
+  );
+}
